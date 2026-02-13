@@ -5,6 +5,8 @@ import java.io.PrintWriter; //for printing to a file
 import java.io.IOException; //Exception that can be thrown by File and Scanner
 import java.util.ArrayList;
 
+public class WindTurbines
+{
 public static ArrayList<String[]> readDataFromFile(String filename) throws IOException
 {
     ArrayList<String[]> csvData = new ArrayList<String[]>();
@@ -47,6 +49,47 @@ public static void writeDataToFile(ArrayList<String[]> csvData, String filename)
     out.close();
 }
 
+public static ArrayList<String> stateList(ArrayList<String[]>windData){
+    ArrayList<String> stateList = new ArrayList<>();
+    for (String[] row : windData.subList(1, windData.size())) {
+   String state = row[0];
+    state = state.replace("\"", "");
+   if(!stateList.contains(state))
+   {
+    stateList.add(state);
+   }
+}
+    return stateList;
+}
+public static int countWindTurbines(ArrayList<String[]> windData) {
+int sum = 0;
+//go through all but the first row (which is the headings)
+for (String[] row : windData.subList(1, windData.size())) {
+   String numTurbines = row[9];
+   numTurbines = numTurbines.replace("\"", "");
+   int value = Integer.parseInt(numTurbines);
+   sum += value;
+}
+return sum;
+}    
+public static int countWindTurbinesInState(ArrayList<String[]> windData,String stateInput) {
+        int sum = 0;
+        for (String[] row : windData.subList(1, windData.size())) {
+        String state = row[0];
+        state = state.replace("\"","");
+        if(stateInput.equals(state)){
+            String numTurbines = row[9];
+         numTurbines = numTurbines.replace("\"", "");
+        int value = Integer.parseInt(numTurbines);
+        sum += value;
+        }
+}
+return sum;
+}
+
+
+
+
 public static void main(String[] args) {
         ArrayList<String[]> windData = new ArrayList<String[]>();
         Scanner keyboard = new Scanner(System.in);
@@ -55,8 +98,8 @@ public static void main(String[] args) {
 
             System.out.println("1. Read Data From File");
             System.out.println("2. Add a wind turbine location");
-            System.out.println("3. Total Number of Turbines")
-            System.out.rpintln("4. The State with the most wind turbines, and  the # of wind turbines for that State.")
+            System.out.println("3. Total Number of Turbines");
+            System.out.println("4. The State with the most wind turbines, and  the # of wind turbines for that State.");
             System.out.println("5. Save Data");
             System.out.println("Q. Quit");
 
@@ -100,11 +143,28 @@ public static void main(String[] args) {
 
                 windData.add(row);
              }
-             else if (input.equals("3")) {    
-              
-             System.out.println("This data set contains " + countWindTurbines(windData) + " wind turbines.");
-             
-             else if (input.equals("5")) {
+             else if (input.equals("3")) {  
+                System.out.println("This data set contains " + countWindTurbines(windData) + " wind turbines.");
+            }
+            else if (input.equals("4")) {  
+                ArrayList<String>stateList = stateList(windData);
+                int max = 0;
+                String maxState = "IA";
+                 for (String state : stateList)
+                {
+                    int total = countWindTurbinesInState(windData,state);
+                    if(total>max)
+                    {
+                        max = total;
+                        maxState = state;
+                    }
+                }
+                 System.out.println(maxState+" has the most wind turbines : "+max +" wind turbines");
+                    
+            
+            }
+            
+              if (input.equals("5")) {
                 System.out.print("filename: ");
                 String filename = keyboard.nextLine();
                 try {
@@ -113,35 +173,17 @@ public static void main(String[] args) {
                 } catch (IOException e) {
                     System.out.println("An error occurred: " + e);
                 }
-            }
-            while (!input.equals("Q")) {
-            System.out.println("1. Read Data From File");
-            System.out.println("2. Add a wind turbine location");
-            System.out.println("3. Total Number of Turbines");
-
-…
-…
-
-
- 
+             }
         }
+    
     }
 
 
-public static int countWindTurbines(ArrayList<String[]> windData) {
-int sum = 0;
-//go through all but the first row (which is the headings)
-for (String[] row : windData.subList(1, windData.size())) {
-   String numTurbines = row[9];
-   numTurbines = numTurbines.replace("\"", "");
-   int value = Integer.parseInt(numTurbines);
-   sum += value;
-}
-return sum;
 }
 
 
-}
+
+
 
 
 
